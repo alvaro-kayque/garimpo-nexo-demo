@@ -1,0 +1,74 @@
+{
+  "name": "Garimpo Nexo Demo",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "101b968b-d81b-4df2-a8cc-b625851325a0",
+      "name": "Início manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "321a1059-713e-4089-bd21-c6e24f27dbb7",
+      "name": "Carregar produtos fictícios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const produtos = [\n  {\n    \"id\": \"DEMO-001\",\n    \"titulo\": \"  Suporte ajustável de mesa  \",\n    \"categoria\": \"Acessórios\",\n    \"precoCentavos\": 4990\n  },\n  {\n    \"id\": \"DEMO-002\",\n    \"titulo\": \"Luminária de leitura\",\n    \"categoria\": \"Iluminação\",\n    \"precoCentavos\": 7990\n  },\n  {\n    \"id\": \" demo-001 \",\n    \"titulo\": \"Suporte de mesa\",\n    \"categoria\": \"Acessórios\",\n    \"precoCentavos\": 5290\n  },\n  {\n    \"id\": \"DEMO-003\",\n    \"titulo\": \"Organizador de cabos\",\n    \"categoria\": \"Acessórios\",\n    \"precoCentavos\": 2190\n  },\n  {\n    \"id\": \"DEMO-004\",\n    \"titulo\": \"\",\n    \"categoria\": \"Acessórios\",\n    \"precoCentavos\": 1990\n  },\n  {\n    \"id\": \"DEMO-005\",\n    \"titulo\": \"Mouse pad\",\n    \"categoria\": \"Acessórios\",\n    \"precoCentavos\": -100\n  }\n];\nreturn [{ json: { produtos } }];"
+      }
+    },
+    {
+      "id": "75ef86c4-ccc6-4401-8152-a09e71cd0cc3",
+      "name": "Validar e deduplicar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function processar(registros) {\n  if (!Array.isArray(registros)) {\n    throw new TypeError('A entrada precisa ser uma lista de produtos.');\n  }\n\n  const texto = (valor) => typeof valor === 'string' ? valor.trim() : '';\n  const produtos = new Map();\n  const descartes = [];\n\n  for (const [indice, registro] of registros.entries()) {\n    const id = texto(registro?.id).toUpperCase();\n    const titulo = texto(registro?.titulo);\n    const categoria = texto(registro?.categoria);\n    const precoCentavos = registro?.precoCentavos;\n    const linha = indice + 1;\n\n    if (!id || !titulo || !categoria || !Number.isSafeInteger(precoCentavos) || precoCentavos <= 0) {\n      descartes.push({ linha, id, motivo: 'registro inválido' });\n      continue;\n    }\n\n    if (produtos.has(id)) {\n      descartes.push({ linha, id, motivo: 'ID duplicado' });\n      continue;\n    }\n\n    produtos.set(id, { id, titulo, categoria, precoCentavos });\n  }\n\n  return {\n    resumo: {\n      recebidos: registros.length,\n      aceitos: produtos.size,\n      descartados: descartes.length,\n    },\n    produtos: [...produtos.values()],\n    descartes,\n  };\n}\nreturn [{ json: processar($input.first().json.produtos) }];"
+      }
+    }
+  ],
+  "connections": {
+    "Início manual": {
+      "main": [
+        [
+          {
+            "node": "Carregar produtos fictícios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar produtos fictícios": {
+      "main": [
+        [
+          {
+            "node": "Validar e deduplicar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

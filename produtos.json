@@ -1,0 +1,8 @@
+[
+  {"id":"DEMO-001","titulo":"  Suporte ajustável de mesa  ","categoria":"Acessórios","precoCentavos":4990},
+  {"id":"DEMO-002","titulo":"Luminária de leitura","categoria":"Iluminação","precoCentavos":7990},
+  {"id":" demo-001 ","titulo":"Suporte de mesa","categoria":"Acessórios","precoCentavos":5290},
+  {"id":"DEMO-003","titulo":"Organizador de cabos","categoria":"Acessórios","precoCentavos":2190},
+  {"id":"DEMO-004","titulo":"","categoria":"Acessórios","precoCentavos":1990},
+  {"id":"DEMO-005","titulo":"Mouse pad","categoria":"Acessórios","precoCentavos":-100}
+]
